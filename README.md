@@ -6,14 +6,29 @@ The built-in mock runs five repeatable cases without credentials. OpenAI and Ant
 
 ## Demo
 
-| Video | What it shows |
-| --- | --- |
-| [Simulated demo · 14 s](demo/simulated-demo.mp4) | A scanned case retries after invalid JSON, then saves. An ambiguous date goes straight to review. |
-| [Real-model demo · 19 s](demo/real-provider-demo.mp4) | A synthetic digital upload saves. A watermarked prescription photo goes to review. |
+### Simulated demo
+
+A scanned case retries after invalid JSON, then saves. An ambiguous date goes straight to review.
+
+https://github.com/user-attachments/assets/2e77a6ff-e7ad-4d48-bf50-6b37a86ce33a
+
+[Download the simulated demo MP4 · 14 s](demo/simulated-demo.mp4)
 
 ![Simulated scan showing the failed attempt, accepted retry, and saved record](demo/01-simulated-retry.jpg)
 
-[Digital upload screenshot](demo/02-real-digital.jpg) · [Photo review screenshot](demo/03-real-photo.jpg) · [Smoke-test audit JSON](demo/smoke-audit.json)
+### Real-model demo
+
+A synthetic digital upload saves. A watermarked prescription photo goes to review.
+
+https://github.com/user-attachments/assets/ef2e47b3-3674-4df4-8afc-6ab706172ebb
+
+[Download the real-model demo MP4 · 19 s](demo/real-provider-demo.mp4)
+
+![Real digital upload saved on the first attempt](demo/02-real-digital.jpg)
+
+![Real prescription photo routed to review after two timeouts and a business-rule rejection](demo/03-real-photo.jpg)
+
+[Smoke-test audit JSON](demo/smoke-audit.json)
 
 The recorded smoke test used Qwen3-VL-2B through llama.cpp and a temporary local test adapter. The digital file saved on its first attempt in 13.5 seconds. The photo timed out twice and returned on attempt three in 16.9 seconds. It went to review with missing prescriber information and unclear fields. The model also put the photo's quantity in the duration field. The run produced one saved record, one review entry, and four audit rows.
 
