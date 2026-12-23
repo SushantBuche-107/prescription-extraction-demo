@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Prescription Extraction</title>
+  <style>
+    :root { color-scheme: light; --ink:#17243c; --muted:#506078; --line:#d9e1ed; --accent:#2949a3; }
+    * { box-sizing:border-box; }
+    body { margin:0; background:#f3f6fb; color:var(--ink); font:15px/1.5 system-ui, sans-serif; }
+    header { background:#152445; color:white; padding:30px max(24px, calc((100% - 1120px)/2)); }
+    h1 { font-size:clamp(26px,4vw,38px); letter-spacing:-.035em; margin:0 0 4px; }
+    header p { margin:0; color:#d3ddf4; }
+    main { max-width:1168px; margin:20px auto 48px; padding:0 24px; }
+    .banner { padding:12px 16px; border-radius:8px; background:#e5edff; color:#223e7e; margin:0 0 16px; }
+    .banner.error { background:#fde8e9; color:#8d2430; }
+    .grid { display:grid; grid-template-columns:minmax(0, 1fr) minmax(0, 1fr); gap:16px; margin-bottom:16px; }
+    .card { min-width:0; background:white; border:1px solid var(--line); border-radius:12px; padding:20px; }
+    h2 { font-size:19px; margin:0 0 12px; }
+    h3 { font-size:15px; margin:16px 0 6px; }
+    p { margin:6px 0; }
+    small, .muted { color:var(--muted); }
+    button, select, input { font:inherit; }
+    button { cursor:pointer; border-radius:6px; border:1px solid var(--line); color:var(--ink); background:white; }
+    button:hover { background:#eef3ff; border-color:#adc0ef; }
+    button:disabled { opacity:.55; cursor:wait; }
+    :focus-visible { outline:3px solid #587adb; outline-offset:3px; }
+    .demo { display:grid; gap:6px; }
+    .demo button { display:flex; justify-content:space-between; gap:8px; text-align:left; padding:7px 10px; }
+    .demo small { flex-shrink:0; }
+    form { display:grid; gap:8px; margin-top:10px; }
+    .upload { display:grid; grid-template-columns: minmax(0,1fr) auto; align-items:end; gap:8px; }
+    label { font-weight:600; }
+    input, select { display:block; width:100%; color:var(--ink); background:#f7f9fd; border:1px solid var(--line); border-radius:6px; padding:6px; margin-top:3px; }
+    .primary { justify-self:start; border-color:var(--accent); background:var(--accent); color:white; padding:6px 14px; }
+    .primary:hover { background:#1e397f; color:white; }
+    .status { display:inline-block; padding:4px 9px; border-radius:6px; font-weight:700; background:#edf1f7; }
+    .status.saved { background:#dff4e9; color:#146347; }
+    .status.review { background:#fff1d4; color:#79460f; }
+    .timeline, .records { list-style:none; padding:0; margin:8px 0 0; }
+    .timeline li, .records li { border-top:1px solid var(--line); padding:9px 0; overflow-wrap:anywhere; }
+    .reasons { padding-left:20px; overflow-wrap:anywhere; }
+    .outcome { font-weight:600; }
+    summary { cursor:pointer; }
+    pre { white-space:pre-wrap; overflow-wrap:anywhere; background:#f4f6fa; border-radius:6px; padding:10px; font-size:13px; max-height:260px; overflow:auto; }
+    .audit { padding:3px 8px; margin:6px 0; }
+    @media (max-width:760px) { .grid { grid-template-columns:1fr; } }
+    @media (max-width:420px) { .upload { grid-template-columns:1fr; } main { padding:0 14px; } }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Prescription Extraction</h1>
+    <p>Synthetic data only. Demo for non-clinical use.</p>
+  </header>
+  <main>
+    <p class="banner" id="provider" role="status">Checking upload provider…</p>
+    <div class="grid">
+      <section class="card" aria-labelledby="input-heading">
+        <h2 id="input-heading">Demo cases</h2>
+        <div class="demo">
+          <button class="run" data-case="digital_clean">Clean prescription <small>Digital</small></button>
+          <button class="run" data-case="scan_retry">Broken JSON, then valid <small>Scanned</small></button>
+          <button class="run" data-case="photo_ambiguous">Ambiguous date <small>Photo</small></button>
+          <button class="run" data-case="handwritten_missing">Missing dose <small>Handwritten</small></button>
+          <button class="run" data-case="digital_schema_fail">Three schema failures <small>Digital</small></button>
+        </div>
+        <h3>Upload a synthetic document</h3>
+        <p class="muted" id="file-help">TXT, text-layer PDF, PNG or JPG. Up to 5 MB.</p>
+        <form id="upload">
+          <div class="upload">
+            <label>File <input type="file" name="file" accept=".txt,.pdf,.png,.jpg,.jpeg" aria-describedby="file-help" required></label>
+            <label>Source type
+              <select name="source_type">
+                <option value="digital">Digital</option>
+                <option value="scanned">Scanned</option>
+                <option value="photo">Photo</option>
+                <option value="handwritten">Handwritten</option>
+              </select>
+            </label>
+          </div>
+          <button class="primary run" type="submit">Extract</button>
+        </form>
+      </section>
+      <section class="card" aria-labelledby="result-heading" id="result" aria-busy="false">
+        <h2 id="result-heading">Result</h2>
+        <div id="result-body" aria-live="polite"><p class="muted">Run a demo case or upload a document.</p></div>
+        <h3>Attempt timeline</h3>
+        <p class="muted" id="audit-document"></p>
+        <ol class="timeline" id="timeline"></ol>
+      </section>
+    </div>
+    <p id="records-error" role="alert"></p>
+    <div class="grid">
+      <section class="card" aria-labelledby="saved-heading">
+        <h2 id="saved-heading">Saved records <span class="muted" id="saved-count"></span></h2>
+        <ul class="records" id="saved"></ul>
+      </section>
+      <section class="card" aria-labelledby="review-heading">
+        <h2 id="review-heading">Review queue <span class="muted" id="review-count"></span></h2>
+        <ul class="records" id="review"></ul>
+      </section>
+    </div>
+  </main>
+  <script>
+    const byId = id => document.getElementById(id);
+    const make = (tag, text, css) => {
+      const element = document.createElement(tag);
+      if (text !== undefined) element.textContent = text;
+      if (css) element.className = css;
+      return element;
+    };
+    const listReasons = reasons => {
+      const list = make('ul', undefined, 'reasons');
+      for (const reason of reasons) list.append(make('li', reason));
+      return list;
+    };
+    async function getJSON(path) {
+      const response = await fetch(path);
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.detail || 'Could not load data.');
+      return data;
+    }
+    let timelineRequest = 0;
+    async function showTimeline(documentId) {
+      const request = ++timelineRequest;
+      const list = byId('timeline');
+      byId('audit-document').textContent = documentId;
+      list.replaceChildren(make('li', 'Loading audit trail…', 'muted'));
+      try {
+        const rows = await getJSON('/api/attempts/' + encodeURIComponent(documentId));
+        if (request !== timelineRequest) return;
+        list.replaceChildren();
+        for (const row of rows) {
+          const label = row.attempt_no ? 'Attempt ' + row.attempt_no : 'Intake';
+          const item = make('li');
+          item.append(
+            make('div', label + ' · ' + row.outcome.replaceAll('_', ' '), 'outcome'),
+            make('small', [row.provider, row.model, row.model_version, row.latency_ms + ' ms'].join(' · ')),
+          );
+          if (row.error_reason) item.append(listReasons(row.error_reason.split(' | ')));
+          list.append(item);
+        }
+      } catch (error) {
+        if (request === timelineRequest) list.replaceChildren(make('li', error.message));
+      }
+    }
+    function renderRecords(target, rows) {
+      const list = byId(target);
+      byId(target + '-count').textContent = rows.length;
+      list.replaceChildren();
+      if (!rows.length) list.append(make('li', 'No records yet.', 'muted'));
+      for (const row of rows) {
+        const item = make('li');
+        const title = row.payload ? row.payload.patient_name + ' · ' + row.payload.date_as_written : row.document_id;
+        item.append(make('strong', title), make('p', row.created_at, 'muted'));
+        if (row.reasons) item.append(listReasons(row.reasons));
+        const audit = make('button', 'View audit trail', 'audit');
+        audit.addEventListener('click', () => {
+          showTimeline(row.document_id);
+          byId('result').scrollIntoView({block: 'start'});
+        });
+        item.append(audit);
+        const raw = row.payload ? JSON.stringify(row.payload, null, 2) : row.last_raw_output;
+        if (raw !== null && raw !== undefined) {
+          const details = make('details');
+          details.append(make('summary', row.payload ? 'Record details' : 'Last provider output'),
+                         make('pre', raw || '(empty reply)'));
+          item.append(details);
+        }
+        list.append(item);
+      }
+    }
+    async function refreshRecords() {
+      const sections = [['saved', '/api/transactions'], ['review', '/api/review']];
+      const results = await Promise.allSettled(sections.map(([, path]) => getJSON(path)));
+      const errors = [];
+      results.forEach((result, index) => {
+        if (result.status === 'fulfilled') renderRecords(sections[index][0], result.value);
+        else errors.push(result.reason.message);
+      });
+      byId('records-error').textContent = [...new Set(errors)].join(' ');
+    }
+    async function run(data) {
+      const output = byId('result-body');
+      document.querySelectorAll('.run').forEach(button => button.disabled = true);
+      byId('result').setAttribute('aria-busy', 'true');
+      ++timelineRequest;
+      byId('audit-document').textContent = '';
+      byId('timeline').replaceChildren();
+      output.replaceChildren(make('p', 'Extracting…', 'muted'));
+      try {
+        const response = await fetch('/api/extract', {method: 'POST', body: data});
+        const result = await response.json();
+        if (!result.document_id) throw new Error(result.detail || 'Extraction could not complete.');
+        const status = result.status === 'SAVED' ? 'saved' : 'review';
+        const runProvider = result.simulated ? 'SIMULATED · mock provider' : result.provider;
+        output.replaceChildren(
+          make('span', result.status.replaceAll('_', ' '), 'status ' + status),
+          make('p', runProvider + ' · ' + result.attempt_count + (result.attempt_count === 1 ? ' attempt' : ' attempts'), 'muted'),
+        );
+        if (result.reasons.length) output.append(listReasons(result.reasons));
+        await Promise.all([showTimeline(result.document_id), refreshRecords()]);
+      } catch (error) {
+        output.replaceChildren(make('p', error.message, 'status review'));
+      } finally {
+        document.querySelectorAll('.run').forEach(button => button.disabled = false);
+        byId('result').setAttribute('aria-busy', 'false');
+      }
+    }
+    document.querySelectorAll('[data-case]').forEach(button => button.addEventListener('click', () => {
+      const data = new FormData();
+      data.set('case_id', button.dataset.case);
+      run(data);
+    }));
+    byId('upload').addEventListener('submit', event => {
+      event.preventDefault();
+      run(new FormData(event.currentTarget));
+    });
+    getJSON('/api/config').then(config => {
+      byId('provider').textContent = config.simulated
+        ? 'SIMULATED · Demo cases use scripted replies. The mock provider cannot read uploaded files.'
+        : 'Upload provider · ' + config.provider + '. Demo cases use simulated replies.';
+    }).catch(error => {
+      byId('provider').textContent = error.message;
+      byId('provider').classList.add('error');
+    });
+    refreshRecords();
+  </script>
+</body>
+</html>

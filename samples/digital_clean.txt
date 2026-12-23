@@ -1,0 +1,9 @@
+SYNTHETIC PRESCRIPTION
+Patient: Aster Vale
+Prescriber: Dr. Rowan Finch
+Date: 2025-01-17
+Medicine: Velora
+Strength: 7 mg
+Dose: 1 tablet
+Frequency: nightly
+Duration: 6 days

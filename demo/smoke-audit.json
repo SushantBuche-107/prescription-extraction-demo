@@ -1,0 +1,86 @@
+{
+  "provider": "llama.cpp",
+  "model": "Qwen3-VL-2B-Instruct-Q4_K_M",
+  "saved_records": 1,
+  "review_entries": 1,
+  "uploads": [
+    {
+      "file": "digital_clean.txt",
+      "source_type": "digital",
+      "status": "SAVED",
+      "attempts": [
+        {
+          "id": 1,
+          "document_id": "c40ffd47-fbb6-4b16-80ea-406261d659ab",
+          "attempt_no": 1,
+          "provider": "llama.cpp",
+          "model": "Qwen3-VL-2B-Instruct-Q4_K_M",
+          "model_version": "unreported",
+          "config_version": "1",
+          "prompt_version": "1",
+          "schema_version": "1",
+          "simulated": false,
+          "outcome": "ACCEPTED",
+          "error_reason": null,
+          "latency_ms": 13520,
+          "created_at": "2026-12-23T07:40:14.533Z"
+        }
+      ]
+    },
+    {
+      "file": "Image20261223124535.png",
+      "source_type": "photo",
+      "status": "NEEDS_REVIEW",
+      "attempts": [
+        {
+          "id": 2,
+          "document_id": "6d323c25-5d39-4373-93e3-79f434328946",
+          "attempt_no": 1,
+          "provider": "llama.cpp",
+          "model": "Qwen3-VL-2B-Instruct-Q4_K_M",
+          "model_version": "unreported",
+          "config_version": "1",
+          "prompt_version": "1",
+          "schema_version": "1",
+          "simulated": false,
+          "outcome": "REJECTED",
+          "error_reason": "TIMEOUT: The provider exceeded the attempt deadline.",
+          "latency_ms": 30015,
+          "created_at": "2026-12-23T07:41:20.456Z"
+        },
+        {
+          "id": 3,
+          "document_id": "6d323c25-5d39-4373-93e3-79f434328946",
+          "attempt_no": 2,
+          "provider": "llama.cpp",
+          "model": "Qwen3-VL-2B-Instruct-Q4_K_M",
+          "model_version": "unreported",
+          "config_version": "1",
+          "prompt_version": "1",
+          "schema_version": "1",
+          "simulated": false,
+          "outcome": "REJECTED",
+          "error_reason": "TIMEOUT: The provider exceeded the attempt deadline.",
+          "latency_ms": 30012,
+          "created_at": "2026-12-23T07:41:50.491Z"
+        },
+        {
+          "id": 4,
+          "document_id": "6d323c25-5d39-4373-93e3-79f434328946",
+          "attempt_no": 3,
+          "provider": "llama.cpp",
+          "model": "Qwen3-VL-2B-Instruct-Q4_K_M",
+          "model_version": "unreported",
+          "config_version": "1",
+          "prompt_version": "1",
+          "schema_version": "1",
+          "simulated": false,
+          "outcome": "BUSINESS_REJECTED",
+          "error_reason": "MISSING_VALUE: prescriber_name | UNCLEAR_FIELDS: The provider marked fields as unclear.",
+          "latency_ms": 16939,
+          "created_at": "2026-12-23T07:42:07.451Z"
+        }
+      ]
+    }
+  ]
+}

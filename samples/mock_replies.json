@@ -1,0 +1,56 @@
+{
+  "digital_clean": [
+    {
+      "patient_name": "Aster Vale",
+      "prescriber_name": "Dr. Rowan Finch",
+      "date_as_written": "2025-01-17",
+      "medicines": [{"name": "Velora", "strength": "7 mg", "dose": "1 tablet", "frequency": "nightly", "duration": "6 days"}],
+      "unclear_fields": []
+    }
+  ],
+  "scan_retry": [
+    "{broken JSON",
+    {
+      "patient_name": "Briar Vale",
+      "prescriber_name": "Dr. Rowan Finch",
+      "date_as_written": "17 January 2025",
+      "medicines": [{"name": "Velora", "strength": "7 mg", "dose": "1 tablet", "frequency": "nightly", "duration": "6 days"}],
+      "unclear_fields": []
+    }
+  ],
+  "photo_ambiguous": [
+    {
+      "patient_name": "Cedar Vale",
+      "prescriber_name": "Dr. Rowan Finch",
+      "date_as_written": "03/04/26",
+      "medicines": [{"name": "Velora", "strength": "7 mg", "dose": "1 tablet", "frequency": "nightly", "duration": "6 days"}],
+      "unclear_fields": []
+    }
+  ],
+  "handwritten_missing": [
+    {
+      "patient_name": "Dune Vale",
+      "prescriber_name": "Dr. Rowan Finch",
+      "date_as_written": "2025-01-17",
+      "medicines": [{"name": "Velora", "strength": "7 mg", "dose": null, "frequency": "nightly", "duration": "6 days"}],
+      "unclear_fields": ["medicines[0].dose"]
+    }
+  ],
+  "digital_schema_fail": [
+    {"patient_name": "Elm Vale"},
+    {
+      "patient_name": "Elm Vale",
+      "prescriber_name": "Dr. Rowan Finch",
+      "date_as_written": "2025-01-17",
+      "medicines": [{"name": "Velora", "strength": 7, "dose": "1 tablet", "frequency": "nightly", "duration": "6 days"}],
+      "unclear_fields": []
+    },
+    {
+      "patient_name": "Elm Vale",
+      "prescriber_name": "Dr. Rowan Finch",
+      "date_as_written": "2025-01-17",
+      "medicines": [{"name": "Velora", "strength": "7 mg", "dose": "1 tablet", "frequency": "nightly", "duration": "6 days", "inferred": "yes"}],
+      "unclear_fields": []
+    }
+  ]
+}
